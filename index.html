@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>בוחן לוח הכפל</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    direction: rtl;
+    background: #f4f6f9;
+    margin: 0;
+    padding: 20px;
+}
+
+h1 { font-size: 28px; }
+
+#question {
+    font-size: 32px;
+    margin: 30px 0;
+}
+
+.answers button {
+    display: block;
+    width: 80%;
+    margin: 10px auto;
+    padding: 15px;
+    font-size: 20px;
+    border-radius: 10px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+}
+
+.answers button:hover {
+    background: #45a049;
+}
+
+#result {
+    font-size: 22px;
+    margin-top: 20px;
+}
+</style>
+</head>
+<body>
+
+<h1>בוחן לוח הכפל</h1>
+<div id="question"></div>
+<div class="answers" id="answers"></div>
+<div id="result"></div>
+
+<script>
+let totalQuestions = 10;
+let currentQuestion = 0;
+let score = 0;
+let startTime;
+let correctAnswer;
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function generateQuestion() {
+    let a = Math.floor(Math.random() * 10) + 1;
+    let b = Math.floor(Math.random() * 10) + 1;
+    correctAnswer = a * b;
+
+    document.getElementById("question").innerText = `${a} × ${b} = ?`;
+
+    let answers = [correctAnswer];
+    while (answers.length < 4) {
+        let wrong = correctAnswer + Math.floor(Math.random() * 10) - 5;
+        if (wrong > 0 && !answers.includes(wrong)) {
+            answers.push(wrong);
+        }
+    }
+
+    answers = shuffle(answers);
+
+    let answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    answers.forEach(answer => {
+        let btn = document.createElement("button");
+        btn.innerText = answer;
+        btn.onclick = () => checkAnswer(answer);
+        answersDiv.appendChild(btn);
+    });
+}
+
+function checkAnswer(answer) {
+    if (answer === correctAnswer) {
+        score++;
+    }
+    currentQuestion++;
+    if (currentQuestion < totalQuestions) {
+        generateQuestion();
+    } else {
+        endQuiz();
+    }
+}
+
+function endQuiz() {
+    let endTime = new Date();
+    let seconds = Math.floor((endTime - startTime) / 1000);
+
+    document.getElementById("question").innerText = "סיימת!";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("result").innerText =
+        `ציון: ${score} מתוך ${totalQuestions}\nזמן ביצוע: ${seconds} שניות`;
+}
+
+function startQuiz() {
+    startTime = new Date();
+    generateQuestion();
+}
+
+startQuiz();
+</script>
+
+</body>
+</html>
